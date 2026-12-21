@@ -1,0 +1,22 @@
+CERTIFICATE FEATURE - SETUP NOTE
+=================================
+The Certificate admin tab is included in app/index.html and app/app.js.
+
+DATABASE SETUP:
+1. The original certificate table is created by app/CERTIFICATES-MIGRATION.sql.
+2. After that table exists, run app/CERTIFICATE-VERIFICATION-RPC.sql once in Supabase SQL Editor.
+   This adds a read-only verification function. It returns only certificate number,
+   student name, course level, certificate type, completion date and issue date.
+   It does not expose email, phone, or student account information.
+3. Deploy the website root, including verify-certificate.html.
+4. Refresh the app and sign in with an admin account. Open Admin Panel -> Certificates.
+
+QR CODE:
+Each newly generated or reprinted certificate contains a QR code pointing to:
+https://foreignlanguagehub.com/verify-certificate.html?id=CERTIFICATE_NUMBER
+Scanning it opens the public verification page and checks the number against Supabase.
+The QR library is loaded from a public CDN when the certificate print window opens.
+
+SAFETY:
+The verification page calls the restricted RPC function. It does not grant public
+table access and does not put a service_role key in browser code.

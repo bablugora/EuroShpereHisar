@@ -24,12 +24,12 @@
      <div class="brand brand-light">
   <img
     src="assets/euro-sphere-logo.jpg"
-    alt="Euro Sphere Logo"
-    style="width:54px;height:54px;object-fit:contain;flex-shrink:0;border-radius:50%;"
+    alt="Euro Sphere Education & Immigration Logo"
+    style="width:64px;height:64px;object-fit:contain;flex-shrink:0;"
   >
   <span>
     <b>Euro Sphere</b>
-    <small>French Learning Academy</small>
+    <small>French & German Learning Academy</small>
   </span>
 </div>
       <div class="art-copy"><span class="eyebrow">BONJOUR · BIENVENUE</span>
@@ -43,8 +43,8 @@
       <div class="auth-wrap">
         <div class="brand brand-dark"><img
   src="assets/euro-sphere-logo.jpg"
-  alt="Euro Sphere Logo"
-  style="width:54px;height:54px;object-fit:contain;flex-shrink:0;"
+  alt="Euro Sphere Education & Immigration Logo"
+  style="width:64px;height:64px;object-fit:contain;flex-shrink:0;"
 ><span><b>Euro Sphere</b><small>French Learning
               Academy</small></span></div>
         <div class="auth-heading">
@@ -107,8 +107,8 @@
   <a href="#home" class="brand brand-light sidebar-brand">
     <img
       src="assets/euro-sphere-logo.jpg"
-      alt="Euro Sphere Logo"
-     style="width:54px;height:54px;object-fit:contain;flex-shrink:0;border-radius:50%;"
+      alt="Euro Sphere Education & Immigration Logo"
+     style="width:58px;height:58px;object-fit:contain;flex-shrink:0;"
     >
     <span>
       <b>Euro Sphere</b>
@@ -137,7 +137,7 @@
     <img
       src="assets/euro-sphere-logo.jpg"
       alt="Euro Sphere"
-      style="width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:8px;"
+      style="width:46px;height:46px;object-fit:contain;vertical-align:middle;margin-right:8px;"
     >
     <span>/</span>
     <b id="page-title">Home</b>
@@ -514,7 +514,29 @@
   <button class="admin-tab" data-admin-tab="B1">B1 Course</button>
   <button class="admin-tab" data-admin-tab="B2">B2 Course</button>
   <button class="admin-tab" data-admin-tab="C1">C1 Course</button>
+  <button class="admin-tab" data-admin-tab="certificates">Certificates</button>
 </div>
+<div id="admin-certificates" class="admin-panel hidden">
+  <div class="section-heading"><div><h2>🏅 Student Certificates</h2><p>Create, save, print and download course completion certificates.</p></div><button type="button" class="secondary-button" id="refresh-certificates">Refresh</button></div>
+  <div class="form-card certificate-admin-card">
+    <form id="certificate-form" class="admin-form-grid">
+      <label class="span-2">Student<select id="certificate-student" required><option value="">Loading students…</option></select></label>
+      <label>Course Level<select id="certificate-level" required><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option></select></label>
+      <label>Certificate Type<select id="certificate-type"><option value="Completion">Certificate of Completion</option><option value="Achievement">Certificate of Achievement</option></select></label>
+      <label>Course Start Date<input type="date" id="certificate-start"></label><label>Completion Date<input type="date" id="certificate-completed" required></label>
+      <label>Reading ( /100)<input type="number" id="certificate-reading" min="0" max="100" value="0" required></label>
+      <label>Listening ( /100)<input type="number" id="certificate-listening" min="0" max="100" value="0" required></label>
+      <label>Writing ( /100)<input type="number" id="certificate-writing" min="0" max="100" value="0" required></label>
+      <label>Speaking ( /100)<input type="number" id="certificate-speaking" min="0" max="100" value="0" required></label>
+      <label>Grammar ( /100)<input type="number" id="certificate-grammar" min="0" max="100" value="0" required></label>
+      <label class="span-2">Authorized Signatory<input id="certificate-signatory" value="Director, Euro Sphere French Language Academy" maxlength="120"></label>
+      <div class="span-2" id="certificate-total-preview">Total Score: 0 / 500 (0%)</div>
+      <button class="primary-button span-2" type="submit">Save & Generate Certificate</button>
+    </form>
+  </div>
+  <div class="form-card"><h3>Previously Issued Certificates</h3><div id="admin-certificate-list"><div class="empty-state">Certificates will appear here after the database setup.</div></div></div>
+</div>
+
        <div id="admin-students" class="admin-panel">
   <div class="section-heading">
     <div>

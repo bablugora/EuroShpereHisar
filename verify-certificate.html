@@ -1,0 +1,749 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102b57">
+
+  <title>Certificate Verification | Euro Sphere</title>
+
+  <meta name="description"
+    content="Verify certificates and academic performance issued by Euro Sphere French Language Academy.">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app/supabase-config.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      min-height: 100vh;
+      background: #f2f5fa;
+      color: #172b4d;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: min(100%, 850px);
+      margin: auto;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e1e7f0;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 14px 40px #102b5712;
+    }
+
+    .brand {
+      text-align: center;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: 1.5px;
+      color: #17365d;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #66758b;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin: 28px 0 8px;
+    }
+
+    .intro {
+      text-align: center;
+      color: #66758b;
+      line-height: 1.6;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      margin: 25px 0;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      background: #17365d;
+      color: white;
+      padding: 0 25px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .status {
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      margin: 20px 0;
+      line-height: 1.5;
+    }
+
+    .neutral {
+      background: #eef2f7;
+      color: #536276;
+    }
+
+    .valid {
+      background: #e8f7ee;
+      color: #176b3a;
+    }
+
+    .invalid {
+      background: #fff0ef;
+      color: #a52c25;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section {
+      margin-top: 25px;
+      border: 1px solid #e4eaf2;
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    .section-heading {
+      padding: 15px 18px;
+      background: #f5f7fb;
+      color: #17365d;
+      font-size: 16px;
+      font-weight: 800;
+      border-bottom: 1px solid #e4eaf2;
+    }
+
+    .section-content {
+      padding: 18px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .detail {
+      min-width: 0;
+    }
+
+    .detail-label {
+      display: block;
+      color: #718096;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .detail-value {
+      display: block;
+      color: #172b4d;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+
+    .marks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mark {
+      background: #f5f7fb;
+      border: 1px solid #e5eaf2;
+      padding: 16px 10px;
+      border-radius: 11px;
+      text-align: center;
+    }
+
+    .mark span {
+      display: block;
+      color: #718096;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .mark strong {
+      font-size: 22px;
+      color: #17365d;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 17px;
+      background: #f5f7fb;
+      border-radius: 11px;
+      border: 1px solid #e5eaf2;
+    }
+
+    .stat strong {
+      display: block;
+      color: #17365d;
+      font-size: 23px;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: #718096;
+      font-size: 12px;
+    }
+
+    .note {
+      text-align: center;
+      color: #8792a3;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 28px;
+    }
+
+    @media(max-width: 550px) {
+      body {
+        padding: 15px 10px;
+      }
+
+      .card {
+        padding: 22px 16px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      form {
+        flex-direction: column;
+      }
+
+      button {
+        padding: 14px;
+      }
+
+      .details-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .marks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+    <div class="card">
+
+      <div class="brand">
+        EURO SPHERE
+        <small>FRENCH LANGUAGE ACADEMY</small>
+      </div>
+
+      <h1>Certificate Verification</h1>
+
+      <p class="intro">
+        Enter the certificate number or scan the QR code printed
+        on the certificate to verify its authenticity.
+      </p>
+
+      <form id="verify-form">
+        <input
+          id="certificate-number"
+          name="certificate-number"
+          placeholder="e.g. ES-69D6D44BB7"
+          autocomplete="off"
+          required
+        >
+        <button type="submit" id="verify-button">
+          Verify
+        </button>
+      </form>
+
+      <div
+        id="status"
+        class="status neutral"
+        role="status"
+        aria-live="polite"
+      >
+        Enter a certificate number to begin verification.
+      </div>
+
+      <div id="certificate-details" class="hidden">
+
+        <!-- STUDENT INFORMATION -->
+        <section class="section">
+          <div class="section-heading">
+            Student Information
+          </div>
+
+          <div class="section-content">
+            <div class="details-grid">
+
+              <div class="detail">
+                <span class="detail-label">Student Name</span>
+                <span class="detail-value" id="student-name">—</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Student ID</span>
+                <span class="detail-value" id="student-id">—</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Course Level</span>
+                <span class="detail-value" id="course-level">—</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Certificate Type</span>
+                <span class="detail-value" id="certificate-type">—</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- COURSE DETAILS -->
+        <section class="section">
+          <div class="section-heading">
+            Course Details
+          </div>
+
+          <div class="section-content">
+            <div class="details-grid">
+
+              <div class="detail">
+                <span class="detail-label">Course Name</span>
+                <span class="detail-value">French Language</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Course Start Date</span>
+                <span class="detail-value" id="course-start">—</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Completion Date</span>
+                <span class="detail-value" id="completion-date">—</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Issue Date</span>
+                <span class="detail-value" id="issue-date">—</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- SUBJECT PERFORMANCE -->
+        <section class="section">
+          <div class="section-heading">
+            Subject Performance
+          </div>
+
+          <div class="section-content">
+            <div class="marks-grid">
+
+              <div class="mark">
+                <span>Reading</span>
+                <strong id="reading">—</strong>
+              </div>
+
+              <div class="mark">
+                <span>Listening</span>
+                <strong id="listening">—</strong>
+              </div>
+
+              <div class="mark">
+                <span>Writing</span>
+                <strong id="writing">—</strong>
+              </div>
+
+              <div class="mark">
+                <span>Speaking</span>
+                <strong id="speaking">—</strong>
+              </div>
+
+              <div class="mark">
+                <span>Grammar</span>
+                <strong id="grammar">—</strong>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- QUIZ PERFORMANCE -->
+        <section class="section">
+          <div class="section-heading">
+            Quiz Performance
+          </div>
+
+          <div class="section-content">
+            <div class="stats-grid">
+
+              <div class="stat">
+                <strong id="quiz-attempts">0</strong>
+                <span>Quiz Attempts</span>
+              </div>
+
+              <div class="stat">
+                <strong id="quiz-percentage">0%</strong>
+                <span>Overall Quiz Percentage</span>
+              </div>
+
+              <div class="stat">
+                <strong id="quiz-correct">0</strong>
+                <span>Correct Answers</span>
+              </div>
+
+              <div class="stat">
+                <strong id="quiz-total">0</strong>
+                <span>Total Questions</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- SPEAKING PERFORMANCE -->
+        <section class="section">
+          <div class="section-heading">
+            Speaking Practice Performance
+          </div>
+
+          <div class="section-content">
+            <div class="stats-grid">
+
+              <div class="stat">
+                <strong id="speaking-attempts">0</strong>
+                <span>Speaking Attempts</span>
+              </div>
+
+              <div class="stat">
+                <strong id="speaking-average">0%</strong>
+                <span>Average Match Percentage</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- LEARNING PROGRESS -->
+        <section class="section">
+          <div class="section-heading">
+            Learning Progress
+          </div>
+
+          <div class="section-content">
+            <div class="stats-grid">
+
+              <div class="stat">
+                <strong id="lessons-completed">0</strong>
+                <span>Completed Lessons</span>
+              </div>
+
+              <div class="stat">
+                <strong id="learning-hours">0</strong>
+                <span>Learning Hours</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- CERTIFICATE DETAILS -->
+        <section class="section">
+          <div class="section-heading">
+            Certificate Details
+          </div>
+
+          <div class="section-content">
+            <div class="details-grid">
+
+              <div class="detail">
+                <span class="detail-label">Certificate Number</span>
+                <span class="detail-value" id="certificate-id">—</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Verification Status</span>
+                <span class="detail-value">VALID</span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Issuing Academy</span>
+                <span class="detail-value">
+                  Euro Sphere French Language Academy
+                </span>
+              </div>
+
+              <div class="detail">
+                <span class="detail-label">Location</span>
+                <span class="detail-value">Hisar, Haryana, India</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <p class="note">
+        Only academic and certificate details required for verification
+        are displayed. Personal contact information is not displayed.
+        <br>
+        Euro Sphere French Language Academy.
+      </p>
+
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const form = document.getElementById('verify-form');
+      const input = document.getElementById('certificate-number');
+      const button = document.getElementById('verify-button');
+      const statusBox = document.getElementById('status');
+      const details = document.getElementById('certificate-details');
+
+      const get = id => document.getElementById(id);
+
+      const showValue = (id, value) => {
+        get(id).textContent =
+          value !== null && value !== undefined && value !== ''
+            ? value
+            : '—';
+      };
+
+      const numberValue = value =>
+        value !== null && value !== undefined
+          ? Number(value).toLocaleString('en-IN')
+          : '0';
+
+      const dateText = value => {
+        if (!value) return '—';
+
+        const parts = value.split('-');
+        if (parts.length !== 3) return value;
+
+        return new Date(
+          Number(parts[0]),
+          Number(parts[1]) - 1,
+          Number(parts[2])
+        ).toLocaleDateString('en-IN');
+      };
+
+      const setStatus = (message, kind) => {
+        statusBox.textContent = message;
+        statusBox.className = 'status ' + kind;
+      };
+
+      const client =
+        window.supabase &&
+        window.EUROSPHERE_SUPABASE_URL &&
+        window.EUROSPHERE_SUPABASE_PUBLISHABLE_KEY
+          ? window.supabase.createClient(
+              window.EUROSPHERE_SUPABASE_URL,
+              window.EUROSPHERE_SUPABASE_PUBLISHABLE_KEY
+            )
+          : null;
+
+      async function verify(number) {
+
+        input.value = number;
+        details.classList.add('hidden');
+
+        if (!client) {
+          setStatus(
+            'Verification service is not configured. Please contact Euro Sphere.',
+            'invalid'
+          );
+          return;
+        }
+
+        if (!number) {
+          setStatus('Please enter a certificate number.', 'neutral');
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = 'Checking...';
+
+        setStatus('Checking certificate record...', 'neutral');
+
+        try {
+
+          const { data, error } = await client.rpc(
+            'verify_academy_certificate',
+            {
+              p_certificate_number: number
+            }
+          );
+
+          if (error) throw error;
+
+          const record = Array.isArray(data) ? data[0] : data;
+
+          if (!record) {
+            setStatus(
+              'Certificate not found. This number could not be verified.',
+              'invalid'
+            );
+            return;
+          }
+
+          // STUDENT INFORMATION
+          showValue('student-name', record.student_name);
+
+          // Display a shortened ID instead of exposing the full UUID.
+          showValue(
+            'student-id',
+            record.student_id
+              ? 'ES-' + record.student_id.slice(0, 8).toUpperCase()
+              : '—'
+          );
+
+          showValue('course-level', record.course_level);
+          showValue('certificate-type', record.certificate_type);
+
+          // COURSE DETAILS
+          showValue('course-start', dateText(record.course_start_date));
+          showValue('completion-date', dateText(record.completion_date));
+          showValue('issue-date', dateText(record.issue_date));
+
+          // SUBJECT PERFORMANCE
+          ['reading', 'listening', 'writing', 'speaking', 'grammar']
+            .forEach(subject => {
+              showValue(
+                subject,
+                record[subject] !== null && record[subject] !== undefined
+                  ? numberValue(record[subject])
+                  : '—'
+              );
+            });
+
+          // QUIZ PERFORMANCE
+          showValue('quiz-attempts', numberValue(record.quiz_attempts));
+          showValue('quiz-correct', numberValue(record.quiz_correct_answers));
+          showValue('quiz-total', numberValue(record.quiz_total_questions));
+
+          showValue(
+            'quiz-percentage',
+            numberValue(record.quiz_percentage) + '%'
+          );
+
+          // SPEAKING PERFORMANCE
+          showValue(
+            'speaking-attempts',
+            numberValue(record.speaking_attempts)
+          );
+
+          showValue(
+            'speaking-average',
+            numberValue(record.speaking_average_match) + '%'
+          );
+
+          // LEARNING PROGRESS
+          showValue(
+            'lessons-completed',
+            numberValue(record.lessons_completed)
+          );
+
+          showValue(
+            'learning-hours',
+            numberValue(record.learning_hours)
+          );
+
+          // CERTIFICATE DETAILS
+          showValue(
+            'certificate-id',
+            record.certificate_number || number
+          );
+
+          details.classList.remove('hidden');
+
+          setStatus(
+            '✓ VALID CERTIFICATE — Issued by Euro Sphere French Language Academy',
+            'valid'
+          );
+
+        } catch (error) {
+
+          console.error('Certificate verification error:', error);
+
+          setStatus(
+            'Could not verify right now. Please try again later or contact the academy.',
+            'invalid'
+          );
+
+        } finally {
+
+          button.disabled = false;
+          button.textContent = 'Verify';
+
+        }
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        verify(input.value.trim().toUpperCase());
+      });
+
+      // Automatic verification when QR code is scanned.
+      const params = new URLSearchParams(window.location.search);
+      const certificateNumber = params.get('id');
+
+      if (certificateNumber) {
+        verify(certificateNumber.trim().toUpperCase());
+      }
+
+    })();
+  </script>
+
+</body>
+</html>

@@ -3816,7 +3816,87 @@ updateQuizProgress();
     else {$('voice-english').textContent='Phrase not in the starter phrasebook yet.';$('voice-french').textContent='Please try a common phrase such as “Mujhe pani chahiye” or “Namaste”.';$('voice-reply').textContent='A suggested reply will appear for supported phrases.';lastVoiceFrench='';}
   };
   const setupVoice = () => {const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){$('voice-support').textContent='Speech recognition is not supported in this browser. Try a recent Chrome browser or type a phrase in a future version.';$('voice-start').disabled=true;return;}voiceRecognition=new SpeechRecognition();voiceRecognition.lang='hi-IN';voiceRecognition.interimResults=false;voiceRecognition.maxAlternatives=1;voiceRecognition.onstart=()=>{$('voice-start').classList.add('hidden');$('voice-stop').classList.remove('hidden');$('voice-hindi').textContent='Listening…';};voiceRecognition.onresult=e=>handleVoiceResult(e.results[0][0].transcript);voiceRecognition.onerror=e=>toast('Microphone issue: '+e.error,'error');voiceRecognition.onend=()=>{$('voice-start').classList.remove('hidden');$('voice-stop').classList.add('hidden');};$('voice-start').addEventListener('click',()=>{try{voiceRecognition.start();}catch(e){toast('Microphone is already active.','error');}});$('voice-stop').addEventListener('click',()=>voiceRecognition.stop());$('speak-french').addEventListener('click',()=>{if(!lastVoiceFrench)return;const u=new SpeechSynthesisUtterance(lastVoiceFrench);u.lang='fr-FR';speechSynthesis.speak(u);});};
+
+  // Certificate management (admin-only; uses its own table and does not alter learning data)
+  const certificateMarks = ['reading','listening','writing','speaking','grammar'];
+  const updateCertificateTotal = () => {
+    const total = certificateMarks.reduce((sum,k)=>sum+Number($('certificate-'+k)?.value||0),0);
+    const el=$('certificate-total-preview'); if(el) el.textContent=`Total Score: ${total} / 500 (${(total/5).toFixed(1)}%)`;
+  };
+  const loadCertificateStudents = async () => {
+    if(profile?.role!=='admin'||!supabase)return;
+    const sel=$('certificate-student'); if(!sel)return;
+    const {data,error}=await supabase.from('profiles').select('id,full_name,email,role').neq('role','admin').order('full_name');
+    if(error){sel.innerHTML='<option value="">Could not load students</option>';toast('Student list error: '+error.message,'error');return;}
+    sel.innerHTML='<option value="">Select a student</option>'+(data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.full_name||x.email||'Student')} — ${esc(x.email||'')}</option>`).join('');
+  };
+  const certificateDocument = (c) => {
+    const total=Number(c.reading)+Number(c.listening)+Number(c.writing)+Number(c.speaking)+Number(c.grammar);
+    const pct=(total/5).toFixed(1);
+    const d=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-IN'):'—';
+    const verifyUrl='https://foreignlanguagehub.com/verify-certificate.html?id='+encodeURIComponent(c.certificate_number);
+    const certificateLogoUrl=new URL('assets/euro-sphere-logo.jpg',window.location.href).href;
+    const html=`<!doctype html><html><head><meta charset="utf-8"><title>Certificate ${esc(c.certificate_number)}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#f4f1e9;font-family:Georgia,serif;color:#142746}.sheet{height:190mm;border:12px double #c49a43;padding:12mm;text-align:center;position:relative;background:#fffdf7}.inner{height:100%;border:2px solid #142746;padding:10mm 14mm}.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:bold 12px Arial;letter-spacing:2px;color:#142746}.brand img{width:76px;height:68px;object-fit:contain;display:block}.kicker{margin-top:13px;color:#b48a36;letter-spacing:5px;font: bold 13px Arial}.heading{font-size:38px;margin:10px 0;color:#142746}.sub{font:15px Arial;letter-spacing:1px}.name{font-size:34px;font-weight:bold;color:#9a7429;border-bottom:1px solid #c49a43;display:inline-block;padding:8px 35px;margin:15px 0}.course{font: bold 22px Arial;margin:12px}.scores{width:90%;margin:18px auto;border-collapse:collapse;font:13px Arial}.scores td,.scores th{border:1px solid #c9b47f;padding:8px}.scores th{background:#142746;color:white}.footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:14px;
+margin-top:7px;
+font:11px Arial;
+}
+
+.seal{
+color:#a17a2d;
+font-weight:bold;
+border:2px solid #c49a43;
+border-radius:50%;
+padding:10px;
+font-size:10px;
+}
+
+.small{
+font:10px Arial;
+color:#4b5563;
+margin-top:5px;
+}
+
+.qr-area{
+width:90px;
+text-align:center;
+font:9px Arial;
+color:#142746;
+flex-shrink:0;
+}
+
+.qr-area img{
+width:66px;
+height:66px;
+display:block;
+margin:0 auto 3px;
+}</style></head><body><div class="sheet"><div class="inner"><div class="brand"><img src="${certificateLogoUrl}" alt="Euro Sphere Education and Immigration Logo"><span>EURO SPHERE · FRENCH LANGUAGE ACADEMY</span></div><div class="kicker">CERTIFICATE</div><h1 class="heading">${esc(c.certificate_type==='Achievement'?'of Achievement':'of Completion')}</h1><div class="sub">THIS CERTIFICATE IS PROUDLY PRESENTED TO</div><div class="name">${esc(c.student_name)}</div><p>For successfully completing the French Language course</p><div class="course">${esc(c.course_level)} LEVEL</div><table class="scores"><tr><th>Reading</th><th>Listening</th><th>Writing</th><th>Speaking</th><th>Grammar</th><th>Total</th></tr><tr><td>${c.reading}/100</td><td>${c.listening}/100</td><td>${c.writing}/100</td><td>${c.speaking}/100</td><td>${c.grammar}/100</td><td><b>${total}/500 (${pct}%)</b></td></tr></table><p>Course period: ${d(c.course_start_date)} to ${d(c.completion_date)}</p><div class="footer"><div>Certificate No.: <b>${esc(c.certificate_number)}</b><br>Issue Date: ${d(c.issue_date)}</div><div class="qr-area"><img id="certificate-qr" alt="Certificate verification QR code"><b>SCAN TO VERIFY</b></div><div class="seal">EURO SPHERE<br>OFFICIAL SEAL</div><div style="min-width:150px;border-top:1px solid #142746;padding-top:8px">${esc(c.signatory||'Academy Director')}<br>Authorized Signatory</div></div><div class="small">This certificate is issued by Euro Sphere French Language Academy.</div></div></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>window.onload=()=>{const img=document.getElementById('certificate-qr');try{const holder=document.createElement('div');new QRCode(holder,{text:${JSON.stringify(verifyUrl)},width:164,height:164,correctLevel:QRCode.CorrectLevel.M});const canvas=holder.querySelector('canvas');const qrImg=holder.querySelector('img');if(canvas)img.src=canvas.toDataURL('image/png');else if(qrImg)img.src=qrImg.src;}catch(e){img.alt='QR code unavailable; use verification URL';}setTimeout(()=>window.print(),900);};</script></body></html>`;
+    const w=window.open('','_blank'); if(!w){toast('Please allow pop-ups to print the certificate.','error');return;} w.document.open();w.document.write(html);w.document.close();
+  };
+  const loadAdminCertificates = async () => {
+    if(profile?.role!=='admin'||!supabase)return; const el=$('admin-certificate-list'); if(!el)return;
+    const {data,error}=await supabase.from('academy_certificates').select('*').order('created_at',{ascending:false}).limit(100);
+    if(error){el.innerHTML='<div class="empty-state">Run the supplied CERTIFICATES-MIGRATION.sql in Supabase, then refresh this section.</div>';return;}
+    el.innerHTML=(data||[]).map(c=>`<div class="data-row"><div><strong>${esc(c.student_name)} — ${esc(c.course_level)}</strong><small>${esc(c.certificate_number)} · ${esc(c.completion_date||'')}</small></div><button type="button" class="secondary-button" data-print-certificate="${esc(c.id)}">Print / PDF</button></div>`).join('')||'<div class="empty-state">No certificates issued yet.</div>';
+    el.querySelectorAll('[data-print-certificate]').forEach(b=>b.addEventListener('click',()=>{const c=(data||[]).find(x=>x.id===b.dataset.printCertificate);if(c)certificateDocument(c);}));
+  };
+  const saveCertificate = async e => {
+    e.preventDefault(); if(profile?.role!=='admin'||!supabase)return;
+    const studentId=$('certificate-student').value; if(!studentId){toast('Select a student first.','error');return;}
+    const selected=$('certificate-student').selectedOptions[0]; const scores={}; certificateMarks.forEach(k=>scores[k]=Number($('certificate-'+k).value));
+    if(certificateMarks.some(k=>!Number.isInteger(scores[k])||scores[k]<0||scores[k]>100)){toast('Each skill mark must be between 0 and 100.','error');return;}
+    const payload={student_id:studentId,student_name:selected.textContent.split(' — ')[0],course_level:$('certificate-level').value,certificate_type:$('certificate-type').value,course_start_date:$('certificate-start').value||null,completion_date:$('certificate-completed').value,issue_date:new Date().toISOString().slice(0,10),...scores,signatory:$('certificate-signatory').value.trim()||'Academy Director',created_by:currentUser.id};
+    const btn=e.submitter; if(btn)btn.disabled=true; const {data,error}=await supabase.from('academy_certificates').insert(payload).select().single(); if(btn)btn.disabled=false;
+    if(error){toast('Could not save certificate: '+error.message,'error');return;} toast('Certificate saved successfully.','success');certificateDocument(data);$('certificate-form').reset();$('certificate-signatory').value='Director, Euro Sphere French Language Academy';certificateMarks.forEach(k=>$('certificate-'+k).value=0);updateCertificateTotal();loadAdminCertificates();
+  };
+
   const wireEvents = () => {
+    $('certificate-form')?.addEventListener('submit',saveCertificate);
+    $('refresh-certificates')?.addEventListener('click',()=>{loadCertificateStudents();loadAdminCertificates();});
+    certificateMarks.forEach(k=>$('certificate-'+k)?.addEventListener('input',updateCertificateTotal));
     $('show-login').addEventListener('click',()=>showAuth('login'));$('show-signup').addEventListener('click',()=>showAuth('signup'));
     $('login-form').addEventListener('submit',async e=>{e.preventDefault();if(!supabase)return;const button=e.submitter;button.disabled=true;const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});button.disabled=false;if(error){$('auth-status').textContent=error.message;toast(error.message,'error');return;}currentUser=data.user;await logStudentActivity('login', 'login');await showApp();});
     $('reset-password-form').addEventListener('submit', async e => {
@@ -3957,6 +4037,11 @@ if (xpCard) {
 }
 
     // Dashboard
+    if (selectedTab === 'certificates') {
+      loadCertificateStudents();
+      loadAdminCertificates();
+    }
+
     if (selectedTab === 'students') {
       loadAdminStudents();
       loadAdminSpeakingPerformance();
