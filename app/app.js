@@ -3832,8 +3832,12 @@ updateQuizProgress();
   };
   const certificateDocument = (c) => {
     const lang = String(c.certificate_language || 'French').toLowerCase() === 'german' ? 'German' : 'French';
-    const total = Number(c.reading) + Number(c.listening) + Number(c.writing) + Number(c.speaking) + Number(c.grammar);
-    const pct = (total / 5).toFixed(1);
+   const total = lang === 'German'
+  ? Number(c.reading) + Number(c.listening) + Number(c.writing) + Number(c.speaking)
+  : Number(c.reading) + Number(c.listening) + Number(c.writing) + Number(c.speaking) + Number(c.grammar);
+
+const maxTotal = lang === 'German' ? 400 : 500;
+const pct = ((total / maxTotal) * 100).toFixed(1);
     const d = v => v ? new Date(v + 'T00:00:00').toLocaleDateString(lang === 'German' ? 'de-DE' : 'fr-FR') : '—';
     const verifyUrl = 'https://foreignlanguagehub.com/verify-certificate.html?id=' + encodeURIComponent(c.certificate_number);
     const certificateLogoUrl = new URL('assets/euro-sphere-logo.jpg', window.location.href).href;
@@ -3873,8 +3877,8 @@ updateQuizProgress();
 </style></head><body><div class="sheet"><div class="inner"><div class="brand"><img src="${certificateLogoUrl}" alt="Euro Sphere Academy Logo"><span>${L.academy}</span></div>
 <div class="kicker">${L.kicker}</div><h1 class="heading">${heading}</h1><div class="sub">${L.presented}</div><div class="name">${esc(c.student_name)}</div>
 <p>${L.course}</p><div class="course">${esc(c.course_level)} ${L.level}</div>
-<table class="scores"><tr><th>${L.reading}</th><th>${L.listening}</th><th>${L.writing}</th><th>${L.speaking}</th><th>${L.grammar}</th><th>${L.total}</th></tr>
-<tr><td>${c.reading}/100</td><td>${c.listening}/100</td><td>${c.writing}/100</td><td>${c.speaking}/100</td><td>${c.grammar}/100</td><td><b>${total}/500 (${pct}%)</b></td></tr></table>
+<table class="scores"><tr><th>${L.reading}</th><th>${L.listening}</th><th>${L.writing}</th><th>${L.speaking}</th>${lang === 'German' ? '' : `<th>${L.grammar}</th>`}<th>${L.total}</th></tr>
+<tr><td>${c.reading}/100</td><td>${c.listening}/100</td><td>${c.writing}/100</td><td>${c.speaking}/100</td>${lang === 'German' ? '' : `<td>${c.grammar}/100</td>`}<td><b>${total}/${maxTotal} (${pct}%)</b></td></tr></table>
 <p>${L.period}: ${d(c.course_start_date)} ${L.from} ${d(c.completion_date)}</p>
 <div class="footer"><div>${L.number}: <b>${esc(c.certificate_number)}</b><br>${L.issue}: ${d(c.issue_date)}</div>
 <div class="qr-area"><img id="certificate-qr" alt="Certificate verification QR code"><b>${L.scan}</b></div>
