@@ -1,0 +1,1 @@
+c:\Users\hp\Downloads\EuroSphere-Certificate-Language-Update\app c:\Users\hp\Downloads\EuroSphere-Certificate-Language-Update\app\app.js c:\Users\hp\Downloads\EuroSphere-Certificate-Language-Update\app\index.html c:\Users\hp\Downloads\EuroSphere-Certificate-Language-Update\CERTIFICATE-LANGUAGE-MIGRATION.sql
