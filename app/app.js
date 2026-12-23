@@ -3819,9 +3819,31 @@ updateQuizProgress();
 
   // Certificate management (admin-only; uses its own table and does not alter learning data)
   const certificateMarks = ['reading','listening','writing','speaking','grammar'];
-  const updateCertificateTotal = () => {
-    const total = certificateMarks.reduce((sum,k)=>sum+Number($('certificate-'+k)?.value||0),0);
-    const el=$('certificate-total-preview'); if(el) el.textContent=`Total Score: ${total} / 500 (${(total/5).toFixed(1)}%)`;
+   const updateCertificateTotal = () => {
+    const lang = $('certificate-language')?.value || 'French';
+    const keys = lang === 'German'
+      ? ['reading', 'listening', 'writing', 'speaking']
+      : certificateMarks;
+
+    const total = keys.reduce((sum, k) => sum + Number($('certificate-' + k)?.value || 0), 0);
+    const maxTotal = lang === 'German' ? 400 : 500;
+    const el = $('certificate-total-preview');
+
+    if (el) el.textContent = `Total Score: ${total} / ${maxTotal} (${(total / maxTotal * 100).toFixed(1)}%)`;
+  };
+
+  const updateCertificateLanguage = () => {
+    const lang = $('certificate-language')?.value || 'French';
+    const field = $('certificate-grammar-field');
+    const input = $('certificate-grammar');
+
+    if (field && input) {
+      field.style.display = lang === 'German' ? 'none' : '';
+      input.disabled = lang === 'German';
+      if (lang === 'German') input.value = 0;
+    }
+
+    updateCertificateTotal();
   };
   const loadCertificateStudents = async () => {
     if(profile?.role!=='admin'||!supabase)return;
@@ -3899,15 +3921,16 @@ const pct = ((total / maxTotal) * 100).toFixed(1);
   const saveCertificate = async e => {
     e.preventDefault(); if(profile?.role!=='admin'||!supabase)return;
     const studentId=$('certificate-student').value; if(!studentId){toast('Select a student first.','error');return;}
-    const selected=$('certificate-student').selectedOptions[0]; const scores={}; certificateMarks.forEach(k=>scores[k]=Number($('certificate-'+k).value));
+    const selected=$('certificate-student').selectedOptions[0]; const scores={}; certificateMarks.forEach(k=>scores[k]=Number($('certificate-'+k).value)); if($('certificate-language').value==='German') scores.grammar=0;
     if(certificateMarks.some(k=>!Number.isInteger(scores[k])||scores[k]<0||scores[k]>100)){toast('Each skill mark must be between 0 and 100.','error');return;}
     const payload={student_id:studentId,student_name:selected.textContent.split(' — ')[0],course_level:$('certificate-level').value,certificate_language:$('certificate-language').value,certificate_type:$('certificate-type').value,course_start_date:$('certificate-start').value||null,completion_date:$('certificate-completed').value,issue_date:new Date().toISOString().slice(0,10),...scores,signatory:$('certificate-signatory').value.trim()||'Academy Director',created_by:currentUser.id};
     const btn=e.submitter; if(btn)btn.disabled=true; const {data,error}=await supabase.from('academy_certificates').insert(payload).select().single(); if(btn)btn.disabled=false;
-    if(error){toast('Could not save certificate: '+error.message,'error');return;} toast('Certificate saved successfully.','success');certificateDocument(data);$('certificate-form').reset();$('certificate-signatory').value='Director, Euro Sphere French Language Academy';certificateMarks.forEach(k=>$('certificate-'+k).value=0);updateCertificateTotal();loadAdminCertificates();
+    if(error){toast('Could not save certificate: '+error.message,'error');return;} toast('Certificate saved successfully.','success');certificateDocument(data);$('certificate-form').reset();$('certificate-signatory').value='Director, Euro Sphere French Language Academy';certificateMarks.forEach(k=>$('certificate-'+k).value=0);updateCertificateLanguage();loadAdminCertificates();
   };
 
   const wireEvents = () => {
     $('certificate-form')?.addEventListener('submit',saveCertificate);
+    $('certificate-language')?.addEventListener('change', updateCertificateLanguage);
     $('refresh-certificates')?.addEventListener('click',()=>{loadCertificateStudents();loadAdminCertificates();});
     certificateMarks.forEach(k=>$('certificate-'+k)?.addEventListener('input',updateCertificateTotal));
     $('show-login').addEventListener('click',()=>showAuth('login'));$('show-signup').addEventListener('click',()=>showAuth('signup'));
