@@ -3830,52 +3830,386 @@ updateQuizProgress();
     if(error){sel.innerHTML='<option value="">Could not load students</option>';toast('Student list error: '+error.message,'error');return;}
     sel.innerHTML='<option value="">Select a student</option>'+(data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.full_name||x.email||'Student')} — ${esc(x.email||'')}</option>`).join('');
   };
-  const certificateDocument = (c) => {
-    const total=Number(c.reading)+Number(c.listening)+Number(c.writing)+Number(c.speaking)+Number(c.grammar);
-    const pct=(total/5).toFixed(1);
-    const d=v=>v?new Date(v+'T00:00:00').toLocaleDateString('en-IN'):'—';
-    const verifyUrl='https://foreignlanguagehub.com/verify-certificate.html?id='+encodeURIComponent(c.certificate_number);
-    const certificateLogoUrl=new URL('assets/euro-sphere-logo.jpg',window.location.href).href;
-    const html=`<!doctype html><html><head><meta charset="utf-8"><title>Certificate ${esc(c.certificate_number)}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#f4f1e9;font-family:Georgia,serif;color:#142746}.sheet{height:190mm;border:12px double #c49a43;padding:12mm;text-align:center;position:relative;background:#fffdf7}.inner{height:100%;border:2px solid #142746;padding:10mm 14mm}.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:bold 12px Arial;letter-spacing:2px;color:#142746}.brand img{width:76px;height:68px;object-fit:contain;display:block}.kicker{margin-top:13px;color:#b48a36;letter-spacing:5px;font: bold 13px Arial}.heading{font-size:38px;margin:10px 0;color:#142746}.sub{font:15px Arial;letter-spacing:1px}.name{font-size:34px;font-weight:bold;color:#9a7429;border-bottom:1px solid #c49a43;display:inline-block;padding:8px 35px;margin:15px 0}.course{font: bold 22px Arial;margin:12px}.scores{width:90%;margin:18px auto;border-collapse:collapse;font:13px Arial}.scores td,.scores th{border:1px solid #c9b47f;padding:8px}.scores th{background:#142746;color:white}.footer{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:14px;
-margin-top:7px;
-font:11px Arial;
-}
+ const certificateDocument = (c) => {
+    const total = Number(c.reading) + Number(c.listening) + Number(c.writing) + Number(c.speaking) + Number(c.grammar);
+    const pct = (total / 5).toFixed(1);
+    const d = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-IN') : '—';
 
-.seal{
-color:#a17a2d;
-font-weight:bold;
-border:2px solid #c49a43;
-border-radius:50%;
-padding:10px;
-font-size:10px;
-}
+    const lang = (c.certificate_language || 'French').toLowerCase() === 'german' ? 'German' : 'French';
 
-.small{
-font:10px Arial;
-color:#4b5563;
-margin-top:5px;
-}
+    const L = lang === 'German' ? {
+        title: 'Deutsch-Zertifikat',
+        completion: 'Abschlusszertifikat',
+        achievement: 'Leistungszertifikat',
+        presented: 'DIESES ZERTIFIKAT WIRD VERLIEHEN AN',
+        course: 'für den erfolgreichen Abschluss des Deutschkurses',
+        start: 'Kursbeginn',
+        end: 'Abschlussdatum',
+        exam: 'PRÜFUNGSERGEBNIS',
+        reading: 'Lesen',
+        listening: 'Hören',
+        writing: 'Schreiben',
+        speaking: 'Sprechen',
+        grammar: 'Grammatik',
+        total: 'Gesamt',
+        certNo: 'Zertifikatsnummer',
+        issue: 'Ausstellungsdatum',
+        verify: 'ZUR VERIFIZIERUNG SCANNEN',
+        sign: 'Autorisierte Unterschrift',
+        issued: 'Ausgestellt von der Euro Sphere French and German Language Academy',
+        seal: 'EURO SPHERE · OFFIZIELLES SIEGEL',
+        level: 'NIVEAU'
+    } : {
+        title: 'Certificat de français',
+        completion: 'Certificat de réussite',
+        achievement: 'Certificat de distinction',
+        presented: 'CE CERTIFICAT EST DÉCERNÉ À',
+        course: 'pour avoir terminé avec succès le cours de français',
+        start: 'Début du cours',
+        end: 'Date de fin',
+        exam: 'RÉSULTATS DE L’EXAMEN',
+        reading: 'Lire',
+        listening: 'Écouter',
+        writing: 'Écrire',
+        speaking: 'Parler',
+        grammar: 'Grammaire',
+        total: 'Total',
+        certNo: 'Numéro du certificat',
+        issue: 'Date de délivrance',
+        verify: 'SCANNER POUR VÉRIFIER',
+        sign: 'Signature autorisée',
+        issued: 'Délivré par Euro Sphere French and German Language Academy',
+        seal: 'EURO SPHERE · SCEAU OFFICIEL',
+        level: 'NIVEAU'
+    };
 
-.qr-area{
-width:90px;
-text-align:center;
-font:9px Arial;
-color:#142746;
-flex-shrink:0;
-}
+    const academy = 'EURO SPHERE';
+    const courseName = lang === 'German' ? 'Deutsch' : 'Français';
+    const heading = c.certificate_type === 'Achievement' ? L.achievement : L.completion;
+    const verifyUrl = 'https://foreignlanguagehub.com/verify-certificate.html?id=' + encodeURIComponent(c.certificate_number);
+    const certificateLogoUrl = new URL('assets/euro-sphere-logo.jpg', window.location.href).href;
 
-.qr-area img{
-width:66px;
-height:66px;
-display:block;
-margin:0 auto 3px;
-}</style></head><body><div class="sheet"><div class="inner"><div class="brand"><img src="${certificateLogoUrl}" alt="Euro Sphere Education and Immigration Logo"><span>EURO SPHERE · FRENCH LANGUAGE ACADEMY</span></div><div class="kicker">CERTIFICATE</div><h1 class="heading">${esc(c.certificate_type==='Achievement'?'of Achievement':'of Completion')}</h1><div class="sub">THIS CERTIFICATE IS PROUDLY PRESENTED TO</div><div class="name">${esc(c.student_name)}</div><p>For successfully completing the French Language course</p><div class="course">${esc(c.course_level)} LEVEL</div><table class="scores"><tr><th>Reading</th><th>Listening</th><th>Writing</th><th>Speaking</th><th>Grammar</th><th>Total</th></tr><tr><td>${c.reading}/100</td><td>${c.listening}/100</td><td>${c.writing}/100</td><td>${c.speaking}/100</td><td>${c.grammar}/100</td><td><b>${total}/500 (${pct}%)</b></td></tr></table><p>Course period: ${d(c.course_start_date)} to ${d(c.completion_date)}</p><div class="footer"><div>Certificate No.: <b>${esc(c.certificate_number)}</b><br>Issue Date: ${d(c.issue_date)}</div><div class="qr-area"><img id="certificate-qr" alt="Certificate verification QR code"><b>SCAN TO VERIFY</b></div><div class="seal">EURO SPHERE<br>OFFICIAL SEAL</div><div style="min-width:150px;border-top:1px solid #142746;padding-top:8px">${esc(c.signatory||'Academy Director')}<br>Authorized Signatory</div></div><div class="small">This certificate is issued by Euro Sphere French Language Academy.</div></div></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>window.onload=()=>{const img=document.getElementById('certificate-qr');try{const holder=document.createElement('div');new QRCode(holder,{text:${JSON.stringify(verifyUrl)},width:164,height:164,correctLevel:QRCode.CorrectLevel.M});const canvas=holder.querySelector('canvas');const qrImg=holder.querySelector('img');if(canvas)img.src=canvas.toDataURL('image/png');else if(qrImg)img.src=qrImg.src;}catch(e){img.alt='QR code unavailable; use verification URL';}setTimeout(()=>window.print(),900);};</script></body></html>`;
-    const w=window.open('','_blank'); if(!w){toast('Please allow pop-ups to print the certificate.','error');return;} w.document.open();w.document.write(html);w.document.close();
-  };
+    const html = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${L.title} - ${esc(c.student_name)}</title>
+<style>
+@page {
+    size: A4 portrait;
+    margin: 8mm;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #f4f0e8;
+    font-family: Georgia, serif;
+    color: #18365b;
+}
+.sheet {
+    width: 194mm;
+    height: 281mm;
+    margin: auto;
+    padding: 9mm;
+    border: 5px double #c7a56a;
+    background: #fffdf9;
+    position: relative;
+}
+.inner {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #d8bd8b;
+    padding: 9mm 10mm;
+    text-align: center;
+    position: relative;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    border-bottom: 1px solid #d8bd8b;
+    padding-bottom: 10px;
+}
+.brand img {
+    width: 75px;
+    height: 68px;
+    object-fit: contain;
+}
+.brand-name {
+    flex: 1;
+    text-align: center;
+    font: bold 20px Arial;
+    letter-spacing: 3px;
+    color: #18365b;
+}
+.brand-sub {
+    font: 10px Arial;
+    letter-spacing: 1px;
+    color: #9b7a42;
+    margin-top: 5px;
+}
+.title {
+    color: #b39769;
+    font-size: 27px;
+    margin: 20px 0 12px;
+}
+.levels {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 15px 0 22px;
+    font: bold 23px Arial;
+}
+.level {
+    color: #b9a07b;
+}
+.level.active {
+    color: #18365b;
+}
+.sub {
+    font: bold 12px Arial;
+    letter-spacing: 1.5px;
+    color: #9b7a42;
+    margin-top: 20px;
+}
+.name {
+    font-size: 31px;
+    font-weight: bold;
+    color: #18365b;
+    margin: 12px 0 15px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid #c7a56a;
+    display: inline-block;
+    min-width: 70%;
+}
+.course {
+    font: bold 16px Arial;
+    margin: 15px 0;
+    color: #18365b;
+}
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 20px;
+    text-align: left;
+    font: 12px Arial;
+    margin: 20px 0;
+}
+.detail {
+    border-bottom: 1px solid #eee1c9;
+    padding: 7px 2px;
+}
+.detail b {
+    color: #18365b;
+}
+.exam-title {
+    font: bold 13px Arial;
+    letter-spacing: 2px;
+    margin: 22px 0 10px;
+    color: #9b7a42;
+}
+.scores {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px Arial;
+}
+.scores th {
+    background: #18365b;
+    color: white;
+    padding: 10px 5px;
+}
+.scores td {
+    border: 1px solid #d8bd8b;
+    padding: 9px 5px;
+}
+.scores tr:nth-child(even) {
+    background: #f8f3e9;
+}
+.total {
+    font-weight: bold;
+    color: #18365b;
+}
+.period {
+    font: 12px Arial;
+    margin: 18px 0;
+}
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+    font: 10px Arial;
+    text-align: center;
+}
+.cert-info {
+    text-align: left;
+    line-height: 1.8;
+}
+.qr-area {
+    width: 85px;
+    flex-shrink: 0;
+    text-align: center;
+    font: 9px Arial;
+}
+.qr-area img {
+    width: 68px;
+    height: 68px;
+    display: block;
+    margin: 0 auto 5px;
+}
+.seal {
+    border: 2px solid #c7a56a;
+    border-radius: 50%;
+    width: 82px;
+    height: 82px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font: bold 9px Arial;
+    color: #9b7a42;
+    padding: 8px;
+}
+.signature {
+    min-width: 125px;
+    border-top: 1px solid #18365b;
+    padding-top: 8px;
+    font: 11px Arial;
+}
+.issued {
+    font: 10px Arial;
+    color: #777;
+    margin-top: 16px;
+}
+@media print {
+    body {
+        background: white;
+    }
+    .sheet {
+        margin: 0;
+        page-break-after: avoid;
+    }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="inner">
+
+<div class="brand">
+    <img src="${certificateLogoUrl}" alt="Euro Sphere Logo">
+    <div class="brand-name">
+        ${academy}
+        <div class="brand-sub">FRENCH AND GERMAN LANGUAGE ACADEMY</div>
+    </div>
+</div>
+
+<div class="title">${L.title}</div>
+
+<div class="levels">
+    <span class="level ${c.course_level === 'A1' ? 'active' : ''}">A1</span>
+    <span class="level ${c.course_level === 'A2' ? 'active' : ''}">A2</span>
+    <span class="level ${c.course_level === 'B1' ? 'active' : ''}">B1</span>
+    <span class="level ${c.course_level === 'B2' ? 'active' : ''}">B2</span>
+    <span class="level ${c.course_level === 'C1' ? 'active' : ''}">C1</span>
+</div>
+
+<div class="sub">${L.presented}</div>
+<div class="name">${esc(c.student_name)}</div>
+
+<p class="course">${L.course}</p>
+
+<div class="details">
+    <div class="detail">${L.start}: <b>${d(c.course_start_date)}</b></div>
+    <div class="detail">${L.end}: <b>${d(c.completion_date)}</b></div>
+    <div class="detail">${L.certNo}: <b>${esc(c.certificate_number)}</b></div>
+    <div class="detail">${L.issue}: <b>${d(c.issue_date)}</b></div>
+</div>
+
+<div class="exam-title">${L.exam}</div>
+
+<table class="scores">
+<tr>
+    <th>${L.reading}</th>
+    <th>${L.listening}</th>
+    <th>${L.writing}</th>
+    <th>${L.speaking}</th>
+    <th>${L.grammar}</th>
+    <th>${L.total}</th>
+</tr>
+<tr>
+    <td>${c.reading}/100</td>
+    <td>${c.listening}/100</td>
+    <td>${c.writing}/100</td>
+    <td>${c.speaking}/100</td>
+    <td>${c.grammar}/100</td>
+    <td class="total">${total}/500<br>${pct}%</td>
+</tr>
+</table>
+
+<div class="period">
+    ${L.level}: <b>${esc(c.course_level)}</b> · ${courseName}
+</div>
+
+<div class="footer">
+    <div class="cert-info">
+        ${L.certNo}: <b>${esc(c.certificate_number)}</b><br>
+        ${L.issue}: ${d(c.issue_date)}
+    </div>
+
+    <div class="qr-area">
+        <img id="certificate-qr" alt="Certificate verification QR code">
+        <b>${L.verify}</b>
+    </div>
+
+    <div class="signature">
+        ${esc(c.signatory || 'Academy Director')}<br>
+        ${L.sign}
+    </div>
+</div>
+
+<div class="issued">${L.issued}</div>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+window.onload = () => {
+    const img = document.getElementById('certificate-qr');
+    try {
+        const holder = document.createElement('div');
+        new QRCode(holder, {
+            text: ${JSON.stringify(verifyUrl)},
+            width: 164,
+            height: 164,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+        const canvas = holder.querySelector('canvas');
+        const qrImg = holder.querySelector('img');
+        if (canvas) img.src = canvas.toDataURL('image/png');
+        else if (qrImg) img.src = qrImg.src;
+    } catch(e) {
+        img.alt = 'QR code unavailable; use verification URL';
+    }
+    setTimeout(() => window.print(), 900);
+};
+</script>
+</body>
+</html>`;
+
+    const w = window.open('', '_blank');
+    if (!w) {
+        toast('Please allow pop-ups to print the certificate.', 'error');
+        return;
+    }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+};
   const loadAdminCertificates = async () => {
     if(profile?.role!=='admin'||!supabase)return; const el=$('admin-certificate-list'); if(!el)return;
     const {data,error}=await supabase.from('academy_certificates').select('*').order('created_at',{ascending:false}).limit(100);
@@ -3888,7 +4222,7 @@ margin:0 auto 3px;
     const studentId=$('certificate-student').value; if(!studentId){toast('Select a student first.','error');return;}
     const selected=$('certificate-student').selectedOptions[0]; const scores={}; certificateMarks.forEach(k=>scores[k]=Number($('certificate-'+k).value));
     if(certificateMarks.some(k=>!Number.isInteger(scores[k])||scores[k]<0||scores[k]>100)){toast('Each skill mark must be between 0 and 100.','error');return;}
-    const payload={student_id:studentId,student_name:selected.textContent.split(' — ')[0],course_level:$('certificate-level').value,certificate_type:$('certificate-type').value,course_start_date:$('certificate-start').value||null,completion_date:$('certificate-completed').value,issue_date:new Date().toISOString().slice(0,10),...scores,signatory:$('certificate-signatory').value.trim()||'Academy Director',created_by:currentUser.id};
+    const payload={student_id:studentId,student_name:selected.textContent.split(' — ')[0],course_level:$('certificate-level').value,certificate_language:$('certificate-language').value,certificate_type:$('certificate-type').value,course_start_date:$('certificate-start').value||null,completion_date:$('certificate-completed').value,issue_date:new Date().toISOString().slice(0,10),...scores,signatory:$('certificate-signatory').value.trim()||'Academy Director',created_by:currentUser.id};
     const btn=e.submitter; if(btn)btn.disabled=true; const {data,error}=await supabase.from('academy_certificates').insert(payload).select().single(); if(btn)btn.disabled=false;
     if(error){toast('Could not save certificate: '+error.message,'error');return;} toast('Certificate saved successfully.','success');certificateDocument(data);$('certificate-form').reset();$('certificate-signatory').value='Director, Euro Sphere French Language Academy';certificateMarks.forEach(k=>$('certificate-'+k).value=0);updateCertificateTotal();loadAdminCertificates();
   };
