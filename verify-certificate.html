@@ -9,7 +9,7 @@
   <title>Certificate Verification | Euro Sphere</title>
 
   <meta name="description"
-    content="Verify certificates and academic performance issued by Euro Sphere French Language Academy.">
+    content="Verify certificates and academic performance issued by Euro Sphere French & German Language Academy.">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app/supabase-config.js"></script>
@@ -517,8 +517,8 @@
 
               <div class="detail">
                 <span class="detail-label">Issuing Academy</span>
-                <span class="detail-value">
-                  Euro Sphere French Language Academy
+                <span class="detail-value" id="academy-name">
+                  Euro Sphere French & German Language Academy
                 </span>
               </div>
 
@@ -537,7 +537,7 @@
         Only academic and certificate details required for verification
         are displayed. Personal contact information is not displayed.
         <br>
-        Euro Sphere French Language Academy.
+        Euro Sphere French & German Language Academy.
       </p>
 
     </div>
@@ -761,7 +761,7 @@ if (totalElement) {
           details.classList.remove('hidden');
 
           setStatus(
-            '✓ VALID CERTIFICATE — Issued by Euro Sphere French Language Academy',
+            '✓ VALID CERTIFICATE — Issued by Euro Sphere French & German Language Academy',
             'valid'
           );
 
