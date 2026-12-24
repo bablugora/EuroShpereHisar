@@ -385,7 +385,9 @@
 
           <div class="section-content">
             <div class="marks-grid">
-
+<div class="certificate-total" id="certificate-total">
+  Total Score: —
+</div>
               <div class="mark">
                 <span>Reading</span>
                 <strong id="reading">—</strong>
@@ -406,10 +408,10 @@
                 <strong id="speaking">—</strong>
               </div>
 
-              <div class="mark">
-                <span>Grammar</span>
-                <strong id="grammar">—</strong>
-              </div>
+              <div class="mark" id="grammar-mark">
+  <span>Grammar</span>
+  <strong id="grammar">—</strong>
+</div>
 
             </div>
           </div>
@@ -656,16 +658,49 @@
           showValue('completion-date', dateText(record.completion_date));
           showValue('issue-date', dateText(record.issue_date));
 
-          // SUBJECT PERFORMANCE
-          ['reading', 'listening', 'writing', 'speaking', 'grammar']
-            .forEach(subject => {
-              showValue(
-                subject,
-                record[subject] !== null && record[subject] !== undefined
-                  ? numberValue(record[subject])
-                  : '—'
-              );
-            });
+        // SUBJECT PERFORMANCE + LANGUAGE-WISE TOTAL SCORE
+const certificateLanguage =
+  String(record.certificate_language || 'French').toLowerCase();
+
+const isGerman = certificateLanguage === 'german';
+
+const subjects = ['reading', 'listening', 'writing', 'speaking'];
+
+if (!isGerman) {
+  subjects.push('grammar');
+}
+
+subjects.forEach(subject => {
+  showValue(
+    subject,
+    record[subject] !== null && record[subject] !== undefined
+      ? numberValue(record[subject])
+      : '—'
+  );
+});
+
+// Hide Grammar for German certificates
+const grammarMark = document.getElementById('grammar-mark');
+
+if (grammarMark) {
+  grammarMark.style.display = isGerman ? 'none' : '';
+}
+
+// Calculate Total Score
+const totalScore = subjects.reduce((sum, subject) => {
+  return sum + Number(record[subject] || 0);
+}, 0);
+
+const maxScore = isGerman ? 400 : 500;
+
+const percentage = ((totalScore / maxScore) * 100).toFixed(1);
+
+const totalElement = document.getElementById('certificate-total');
+
+if (totalElement) {
+  totalElement.textContent =
+    `Total Score: ${totalScore} / ${maxScore} (${percentage}%)`;
+}
 
           // QUIZ PERFORMANCE
           showValue('quiz-attempts', numberValue(record.quiz_attempts));
