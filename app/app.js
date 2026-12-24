@@ -3884,9 +3884,45 @@ const pct = ((total / maxTotal) * 100).toFixed(1);
     };
     const heading = c.certificate_type === 'Achievement' ? L.achievement : L.completion;
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Certificate ${esc(c.certificate_number)}</title><style>
-@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;background:#f4f1e9;font-family:Georgia,serif;color:#142746}
-.sheet{height:190mm;border:12px double #c49a43;padding:12mm;text-align:center;position:relative;background:#fffdf7}
-.inner{height:100%;border:2px solid #142746;padding:10mm 14mm}
+
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 297mm;
+  height: 210mm;
+  margin: 0;
+  padding: 0;
+  background: #fffdf7;
+  font-family: Georgia, serif;
+  color: #142746;
+}
+
+.sheet {
+  width: 297mm;
+  height: 210mm;
+  padding: 8mm;
+  border: 0;
+  text-align: center;
+  position: relative;
+  background: #fffdf7;
+  overflow: hidden;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  border: 3px double #c49a43;
+  padding: 8mm 12mm;
+}
+
 .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:bold 12px Arial;letter-spacing:2px;color:#142746}
 .brand img{width:76px;height:68px;object-fit:contain;display:block}.kicker{margin-top:13px;color:#b48a36;letter-spacing:5px;font:bold 13px Arial}
 .heading{font-size:38px;margin:10px 0;color:#142746}.sub{font:15px Arial;letter-spacing:1px}
