@@ -277,7 +277,7 @@
 
       <div class="brand">
         EURO SPHERE
-        <small>FRENCH LANGUAGE ACADEMY</small>
+        <small id="academy-name">FRENCH & GERMAN LANGUAGE ACADEMY</small>
       </div>
 
       <h1>Certificate Verification</h1>
@@ -354,9 +354,9 @@
             <div class="details-grid">
 
               <div class="detail">
-                <span class="detail-label">Course Name</span>
-                <span class="detail-value">French Language</span>
-              </div>
+  <span class="detail-label">Course Name</span>
+  <span class="detail-value" id="course-name">French Language</span>
+</div>
 
               <div class="detail">
                 <span class="detail-label">Course Start Date</span>
@@ -652,7 +652,25 @@
 
           showValue('course-level', record.course_level);
           showValue('certificate-type', record.certificate_type);
+// LANGUAGE-WISE ACADEMY AND COURSE NAME
+const langIsGerman =
+  String(record.certificate_language || 'French').toLowerCase() === 'german';
 
+const academyName = document.getElementById('academy-name');
+
+if (academyName) {
+  academyName.textContent = langIsGerman
+    ? 'GERMAN LANGUAGE ACADEMY'
+    : 'FRENCH LANGUAGE ACADEMY';
+}
+
+const courseName = document.getElementById('course-name');
+
+if (courseName) {
+  courseName.textContent = langIsGerman
+    ? 'German Language'
+    : 'French Language';
+}
           // COURSE DETAILS
           showValue('course-start', dateText(record.course_start_date));
           showValue('completion-date', dateText(record.completion_date));
