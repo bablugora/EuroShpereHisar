@@ -3885,9 +3885,10 @@ const pct = ((total / maxTotal) * 100).toFixed(1);
     const heading = c.certificate_type === 'Achievement' ? L.achievement : L.completion;
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Certificate ${esc(c.certificate_number)}</title><style>
 
+
 @page {
-  size: A4 landscape;
-  margin: 0;
+  size: A4 portrait;
+  margin: 5mm;
 }
 
 * {
@@ -3896,32 +3897,143 @@ const pct = ((total / maxTotal) * 100).toFixed(1);
 
 html,
 body {
-  width: 297mm;
-  height: 210mm;
+  width: 200mm;
+  height: 287mm;
   margin: 0;
   padding: 0;
-  background: #fffdf7;
   font-family: Georgia, serif;
   color: #142746;
+  background: #fffdf7;
+}
+
+body {
+  display: flex;
+  justify-content: center;
 }
 
 .sheet {
-  width: 297mm;
-  height: 210mm;
-  padding: 8mm;
-  border: 0;
-  text-align: center;
-  position: relative;
-  background: #fffdf7;
+  width: 200mm;
+  height: 287mm;
+  margin: 0 auto;
+  padding: 4mm;
   overflow: hidden;
+  background: #fffdf7;
 }
 
 .inner {
   width: 100%;
   height: 100%;
+  padding: 8mm 6mm;
   border: 3px double #c49a43;
-  padding: 8mm 12mm;
+  text-align: center;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
 }
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: bold 10px Arial;
+  letter-spacing: 1px;
+  color: #142746;
+}
+
+.brand img {
+  width: 70px;
+  height: 62px;
+  object-fit: contain;
+  display: block;
+}
+
+.kicker {
+  margin-top: 4px;
+  color: #b48a36;
+  letter-spacing: 3px;
+  font: bold 11px Arial;
+}
+
+.heading {
+  font-size: 30px;
+  margin: 5px 0;
+  color: #142746;
+}
+
+.sub {
+  font: 12px Arial;
+  letter-spacing: 1px;
+}
+
+.name {
+  font-size: 27px;
+  font-weight: bold;
+  color: #9a7429;
+  border-bottom: 1px solid #c49a43;
+  display: inline-block;
+  padding: 6px 25px;
+  margin: 8px 0;
+}
+
+.course {
+  font: bold 18px Arial;
+  margin: 5px;
+}
+
+.scores {
+  width: 95%;
+  margin: 10px auto;
+  border-collapse: collapse;
+  font: 11px Arial;
+}
+
+.scores td,
+.scores th {
+  border: 1px solid #c9b47f;
+  padding: 6px 4px;
+}
+
+.scores th {
+  background: #142746;
+  color: white;
+}
+
+.footer {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font: 9px Arial;
+}
+
+.small {
+  font: 9px Arial;
+  color: #4b5563;
+  margin-top: 5px;
+}
+
+.qr-area {
+  width: 75px;
+  text-align: center;
+  font: 8px Arial;
+  color: #142746;
+  flex-shrink: 0;
+}
+
+.qr-area img {
+  width: 58px;
+  height: 58px;
+  display: block;
+  margin: 0 auto 3px;
+}
+
 
 .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:bold 12px Arial;letter-spacing:2px;color:#142746}
 .brand img{width:76px;height:68px;object-fit:contain;display:block}.kicker{margin-top:13px;color:#b48a36;letter-spacing:5px;font:bold 13px Arial}
